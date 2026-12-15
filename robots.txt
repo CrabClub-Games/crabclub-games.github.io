@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://crabclub-games.github.io/sitemap.xml
