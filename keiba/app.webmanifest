@@ -1,0 +1,1 @@
+{"name": "夕焼け競馬", "short_name": "夕焼け競馬", "start_url": "./", "scope": "./", "display": "fullscreen", "orientation": "any", "background_color": "#14120f", "theme_color": "#14120f", "icons": [{"src": "icon.jpg", "sizes": "360x360", "type": "image/jpeg"}]}

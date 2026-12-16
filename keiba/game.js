@@ -1105,7 +1105,7 @@ const G = { env: CALM, state: 'title', players: Array.from({ length: MAXP }, (_,
   kind: '単勝', sel: [], amt: 500, tab: 'card', busy: false, race: null, cam: 0, spd: 2, names: true, follow: 0, pause: false, manual: false };
 const pl = () => G.players[G.cur], lanePos = l => 1.6 + l * 1.25, startLane = n => (n - 1) * .95;
 const show = (id, v) => $(id).classList.toggle('hide', !v);
-function setState(s) { G.state = s; show('#title', s === 'title'); show('#paper', s === 'paper'); show('#hud', s === 'race'); show('#result', s === 'result'); if (s !== 'race') $('#labels').innerHTML = ''; }
+function setState(s) { G.state = s; show('#title', s === 'title'); show('#paper', s === 'paper'); show('#hud', s === 'race'); show('#result', s === 'result'); view(); if (s !== 'race') $('#labels').innerHTML = ''; }
 const capHtml = n => `<span class="cap" style="background:${COLORS[n - 1]};color:${darkCap(COLORS[n - 1]) ? '#fff8ea' : '#1f1714'}">${n}</span>`;
 const activeHorses = () => G.reg.filter(h => h.owner < G.n);
 function msg(s) { $('#msg').textContent = s; }
@@ -1136,14 +1136,14 @@ function render() {
   const ev = G.entries.length;
   $('#race').textContent = ev ? `第${G.raceNo}競走　${G.env.surface}${G.dist}m　${G.env.weather}　馬場 ${G.baba}　${ev}頭` : '';
   $('#fc').textContent = ev ? '展開　' + paceForecast(G.entries) : ''; $('#soil').textContent = ev ? soilText() : '';
-  $$('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === G.tab)); show('#cardbox', G.tab === 'card'); show('#regbox', G.tab === 'reg');
+  $('#paper').classList.toggle('set', G.tab === 'set'); $$('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === G.tab)); show('#cardbox', G.tab !== 'reg'); show('#regbox', G.tab === 'reg');
   const gr = s => STAT_KEYS.map((k, i) => { const g = grade(s[k]); return `<span class="g-${g}">${STAT_SHORT[i]}${g}</span>`; }).join(' ');
   $('#cardbox').innerHTML = !ev ? '<div id="empty">次の競走は未定\n「出走表を作る」を押す</div>' :
     `<table class="card"><colgroup><col style="width:36px"><col style="width:36px"><col style="width:172px"><col style="width:42px"><col style="width:42px"><col style="width:38px"><col style="width:236px"><col style="width:118px"><col></colgroup><tr><th>印</th><th>番</th><th>馬名</th><th>脚質</th><th>調子</th><th>馬場</th><th>能力</th><th>性格</th><th style="text-align:right">単勝　人気</th></tr>` +
-    G.entries.map(([h, n, c], i) => `<tr class="r ${G.sel.includes(n) ? 'sel' : ''}" data-n="${n}"><td class="mk">${G.book ? ['◎', '○', '▲', '△', '△'][G.ninki[i] - 1] || '' : ''}</td><td>${capHtml(n)}</td><td class="nm" style="font-size:${h.name.length > 10 ? 13 : h.name.length > 8 ? 16 : 18}px">${h.user ? `<span style="color:${PCOL[h.owner]}">★</span>` : ''}${esc(h.name)}</td><td>${h.style}</td><td style="color:${{ '好調': '#ff5a44', '不調': '#6fb4ff' }[c] || 'inherit'}">${c}</td><td style="font-weight:700">${goingMark(h, G.env, G.baba)}</td><td class="gr">${gr(h.stats)}</td><td title="${PERSONALITIES[h.persona]}${h.skill ? `\n必殺技「${SKILLS[h.skill].n}」 ${SKILLS[h.skill].d}` : ''}">${h.persona}${h.skill ? '<b style="color:#86e35c;font-weight:400">技</b>' : ''}</td><td class="od">${G.book ? G.odds[i].toFixed(1) + `<span style="font:12px var(--fine)">　${G.ninki[i]}</span>` : '…'}</td></tr>`).join('') + '</table>';
+    G.entries.map(([h, n, c], i) => `<tr class="r ${G.sel.includes(n) ? 'sel' : ''}" data-n="${n}"><td class="mk">${G.book ? ['◎', '○', '▲', '△', '△'][G.ninki[i] - 1] || '' : ''}</td><td>${capHtml(n)}</td><td class="nm ${h.name.length > 9 ? 'lg' : ''}" style="font-size:${h.name.length > 10 ? 13 : h.name.length > 8 ? 16 : 18}px">${h.user ? `<span style="color:${PCOL[h.owner]}">★</span>` : ''}${esc(h.name)}</td><td>${h.style}</td><td style="color:${{ '好調': '#ff5a44', '不調': '#6fb4ff' }[c] || 'inherit'}">${c}</td><td style="font-weight:700">${goingMark(h, G.env, G.baba)}</td><td class="gr">${gr(h.stats)}</td><td title="${PERSONALITIES[h.persona]}${h.skill ? `\n必殺技「${SKILLS[h.skill].n}」 ${SKILLS[h.skill].d}` : ''}">${h.persona}${h.skill ? '<b style="color:#86e35c;font-weight:400">技</b>' : ''}</td><td class="od">${G.book ? G.odds[i].toFixed(1) + `<span style="font:12px var(--fine)">　${G.ninki[i]}</span>` : '…'}</td></tr>`).join('') + '</table>';
   const hs = G.reg.filter(h => h.owner < G.n);
   $('#regbox').innerHTML = `<div style="display:flex;gap:8px;margin:4px 0 10px;align-items:center"><span>馬名</span><input id="hn" maxlength="12" style="width:200px"><button class="ink" id="hreg">登録</button><button class="ink" id="hdel">最後の馬を削除</button><button class="ink" id="hall">全部削除</button></div>` +
-    (hs.length ? hs.map(h => `<div class="hr"><b style="color:${PCOL[h.owner]}">★${G.players[h.owner].name}</b><span class="nm" style="width:196px;overflow:hidden">${esc(h.name)}</span><span style="width:36px">${h.style}</span><span style="width:104px;overflow:hidden" title="${PERSONALITIES[h.persona]}${h.skill ? `\n必殺技「${SKILLS[h.skill].n}」 ${SKILLS[h.skill].d}` : ''}">${h.persona}${h.skill ? '<b style="color:#86e35c;font-weight:400">技</b>' : ''}</span><span class="gr" style="flex:1">${gr(h.stats)}</span><span style="font-size:12px">${h.starts}戦${h.wins}勝　${yen(h.earn)}</span></div>`).join('') : '<div style="font:24px/1.7 var(--dot);padding:60px 30px;white-space:pre">名前をつけると、その馬の能力と性格が決まる\n足りない頭数は、ほかの厩舎の馬で埋まる</div>');
+    (hs.length ? hs.map(h => `<div class="hr"><b style="color:${PCOL[h.owner]}">★${G.players[h.owner].name}</b><span class="nm" style="width:196px;overflow:hidden">${esc(h.name)}</span><span style="width:36px">${h.style}</span><span style="width:104px;overflow:hidden" title="${PERSONALITIES[h.persona]}${h.skill ? `\n必殺技「${SKILLS[h.skill].n}」 ${SKILLS[h.skill].d}` : ''}">${h.persona}${h.skill ? '<b style="color:#86e35c;font-weight:400">技</b>' : ''}</span><span class="gr" style="flex:1">${gr(h.stats)}</span><span style="font-size:12px">${h.starts}戦${h.wins}勝　${yen(h.earn)}</span></div>`).join('') : '<div class="none" style="font:24px/1.7 var(--dot);padding:60px 30px;white-space:pre">名前をつけると、その馬の能力と性格が決まる\n足りない頭数は、ほかの厩舎の馬で埋まる</div>');
   $('#plr').innerHTML = G.players.slice(0, G.n).map((p, i) => `<button data-p="${i}" class="${i === G.cur ? 'on' : ''}" style="color:${PCOL[i]};border-color:${PCOL[i]};${i === G.cur ? `background:${PCOL[i]}` : ''}">${p.name}\n${yen(p.money)}</button>`).join('');
   $('#kinds').innerHTML = Object.keys(BET_TYPES).map(k => `<button data-k="${k}" class="${k === G.kind ? 'on' : ''}">${k}</button>`).join('');
   const [need, ord] = BET_TYPES[G.kind]; $('#help').textContent = G.kind === '複勝' && ev && ev < 8 ? '2着以内に入る馬を当てる' : BET_HELP[G.kind];
@@ -1172,17 +1172,17 @@ $('#r1').onclick = () => { setState('paper'); render(); makeCard(true); }; $('#r
 $('#ui').addEventListener('click', e => {
   if (!G.pause) AU.init(); const b = e.target.closest('button,tr.r'); if (!b) return; const d = b.dataset;
   if (d.a === 'paper') { setState('paper'); render(); if (!G.entries.length) makeCard(false); }
-  if (d.a === 'title') { setState('title'); titleHorses(); } if (d.a === 'how') show('#how', 1); if (d.a === 'back') show('#how', 0);
-  if (d.a === 'lic') { const p = $('#how pre'); p.dataset.o ??= p.textContent; p.textContent = p.textContent === p.dataset.o ? CREDIT : p.dataset.o; p.style.fontSize = p.textContent === p.dataset.o ? '' : '12px'; p.style.lineHeight = p.textContent === p.dataset.o ? '' : '17px'; }
+  if (d.a === 'title') { setState('title'); titleHorses(); } if (d.a === 'how') openHow('遊び方', V.m ? HOW_M : HOW_PC); if (d.a === 'paper' && V.m) goFull(); if (d.a === 'fs') goFull().then(ok => ok ? refit() : fsHelp()); if (d.a === 'back') show('#how', 0);
+  if (d.a === 'lic') { if (howNow === '使っているもの') openHow('遊び方', V.m ? HOW_M : HOW_PC); else openHow('使っているもの', CREDIT); }
   if (d.tab) { G.tab = d.tab; render(); } if (d.p) { G.cur = +d.p; render(); } if (d.k) { G.kind = d.k; G.sel = []; render(); }
-  if (d.n && b.tagName === 'TR') { const n = +d.n, i = G.sel.indexOf(n), need = BET_TYPES[G.kind][0]; if (i >= 0) G.sel.splice(i, 1); else if (need === 1) G.sel = [n]; else if (G.sel.length < need) G.sel.push(n); render(); }
+  if (d.n && b.tagName === 'TR') { const n = +d.n, i = G.sel.indexOf(n), need = BET_TYPES[G.kind][0]; if (i >= 0) G.sel.splice(i, 1); else if (need === 1) G.sel = [n]; else if (G.sel.length < need) G.sel.push(n); if (V.m && i < 0) { const h = G.entries.find(x => x[1] === n)[0]; msg(`${h.persona}　${PERSONALITIES[h.persona]}${h.skill ? `\n技「${SKILLS[h.skill].n}」${SKILLS[h.skill].d}` : ''}`); } render(); }
   if (d.s !== undefined) { G.sel.splice(+d.s, 1); render(); }
   if (d.d !== undefined) { if (d.d === 'all') G.amt = Math.floor(pl().money / 100) * 100; else G.amt = d.d === '0' ? 0 : Math.min(G.amt + +d.d, Math.max(0, Math.floor(pl().money / 100) * 100)); render(); }
   if (d.x) { const p = pl(); if (G.card) { p.money += p.slip[+d.x].amt; p.slip.splice(+d.x, 1); render(); } }
   if (b.id === 'hreg') register();
   if (b.id === 'hdel' && !G.busy) { const m = G.reg.filter(h => h.owner === G.cur).pop(); if (m) { G.reg.splice(G.reg.indexOf(m), 1); voidCard(`「${m.name}」を削除`); } else msg(`${pl().name} の馬はいない`); }
   if (b.id === 'hall' && !G.busy) { G.reg = []; voidCard('登録をすべて削除'); }
-  if (d.c) setCam(+d.c); if (d.v) setSpd(+d.v); if (d.t === 'n') toggleNames(); if (d.t === 'm') { AU.toggle(); ctl(); }
+  if (d.c) setCam(+d.c); if (d.f) followBy(+d.f); if (d.t === 'p') pauseRace(); if (d.v) setSpd(+d.v); if (d.t === 'n') toggleNames(); if (d.t === 'm') { AU.toggle(); ctl(); }
   if (document.activeElement?.tagName === 'BUTTON') document.activeElement.blur();
 });
 
@@ -1190,7 +1190,7 @@ $('#ui').addEventListener('click', e => {
 const CAMS = ['中継', '馬を追う', '観客席', '真上'], SPDS = [1, 2, 4, 8];
 function ctl() {
   $('#cams').innerHTML = CAMS.map((c, i) => `<button data-c="${i}" class="${i === G.cam ? 'on' : ''}">${c}</button>`).join('');
-  $('#spds').innerHTML = SPDS.map(v => `<button data-v="${v}" class="${v === G.spd ? 'on' : ''}">×${v}</button>`).join('') + `<button data-t="n" class="${G.names ? 'on' : ''}">名札</button><button data-t="m" class="${AU.on ? 'on' : ''}">音</button>`;
+  $('#spds').innerHTML = SPDS.map(v => `<button data-v="${v}" class="${v === G.spd ? 'on' : ''}">×${v}</button>`).join('') + `<button data-t="n" class="${G.names ? 'on' : ''}">名札</button><button data-t="m" class="${AU.on ? 'on' : ''}">音</button>` + (V.m ? `<button data-t="p" class="${G.pause ? 'on' : ''}">${G.pause ? '再開' : '止める'}</button>` : ''); show('#fol', G.cam === 1);
 }
 function setCam(i) { G.cam = i; ctl(); }
 function setSpd(v) { G.spd = v; ctl(); }
@@ -1203,7 +1203,7 @@ function startRace() {
   W.setHorses(G.entries); W.makeGate(R.runners.length, G.dist, n => lanePos(startLane(n))); W.setEnv(G.env, G.baba); W.board([`${G.env.surface}${G.dist}m ${G.baba}`, '発走準備', '']);
   Object.assign(G, { phase: 'intro', pt: 0, acc: 0, logged: 0, marks: new Set(), sayT: 0, shot: null, shotT: 0, focus: 0, slow: 1, finT: 0, fin3: false, rankT: 0, pause: false, flash: 0 });
   $('#say').style.opacity = 0; $('#labels').innerHTML = R.runners.map(r => `<div data-l="${r.num}" class="${G.bought.has(r.num) ? 'buy' : 'sm'}" style="border-color:${COLORS[r.num - 1]};${G.bought.has(r.num) ? '' : `background:${COLORS[r.num - 1]};color:${darkCap(COLORS[r.num - 1]) ? '#fff8ea' : '#1f1714'}`}">${G.bought.has(r.num) ? r.num + ' ' + esc(r.name) : r.num}</div>`).join('');
-  setState('race'); ctl(); show('#skip', 1); AU.init(); AU.setPause(false); AU.fade(.5); AU.fanfare(); G.cue = new Set(); G.awakeT = 0; G.shake = 0; G.paceText = '';
+  setState('race'); ctl(); $('#skip').textContent = '発走へ'; show('#skip', 1); AU.init(); AU.setPause(false); AU.fade(.5); AU.fanfare(); G.cue = new Set(); G.awakeT = 0; G.shake = 0; G.paceText = '';
 }
 function skip() {
   if (G.state !== 'race') return;
@@ -1231,7 +1231,7 @@ function finishRace() {
   $('#rs').textContent = `第${G.raceNo}競走　${G.env.surface}${G.dist}m　${G.env.weather}　馬場 ${G.baba}${R.judged ? '　　審議 ' + R.judged.map(j => `${j.o.num}番${j.down ? '降着' : '到達順どおり'}`).join(' ') : ''}\n着順 ${top.slice(0, 3).join(' − ')}${win ? `　　勝ち時計 ${timeText(win.finish)}` : ''}${G.paceText ? '　　' + G.paceText : ''}`;
   let prev = null; $('#rr').innerHTML = '<div style="color:#c9b493;height:21px;font-size:12px"><span class="rk" style="font:12px var(--fine)">着順</span><span style="width:25px">番</span><span class="nm" style="font:12px var(--fine)">馬名</span><span class="t" style="font:12px var(--fine);color:#c9b493">時計</span><span class="mg">着差</span><span class="ps">通過順</span><span class="ps">上がり</span></div>' + [...R.order, ...R.runners.filter(r => r.fallen)].map((r, i) => {
     const m = r.demoted ? '降着' : !r.fallen && prev ? marginText(r.finish - prev.finish, r.v) : ''; if (!r.fallen && !r.demoted) prev = r;
-    return `<div><span class="rk">${r.fallen ? '中止' : i + 1 + '着'}</span>${capHtml(r.num)}<span class="nm" style="font-size:${r.name.length > 9 ? 14 : 18}px">${r.h.user ? `<span style="color:${PCOL[r.h.owner]}">★</span>` : ''}${esc(r.name)}</span><span class="t">${r.fallen ? '' : timeText(r.finish)}</span><span class="mg">${m}</span><span class="ps">${r.pass.join('-')}</span><span class="ps">${r.f3 && r.finish ? (r.finish - r.f3).toFixed(1) : ''}</span><span class="tg">${r.tags.join(' ')}</span><span>${G.odds[r.num - 1].toFixed(1)}倍</span></div>`;
+    return `<div><span class="rk">${r.fallen ? '中止' : i + 1 + '着'}</span>${capHtml(r.num)}<span class="nm ${r.name.length > 7 ? 'lg' : ''}" style="font-size:${r.name.length > 9 ? 14 : 18}px">${r.h.user ? `<span style="color:${PCOL[r.h.owner]}">★</span>` : ''}${esc(r.name)}</span><span class="t">${r.fallen ? '' : timeText(r.finish)}</span><span class="mg">${m}</span><span class="ps">${r.pass.join('-')}</span><span class="ps">${r.f3 && r.finish ? (r.finish - r.f3).toFixed(1) : ''}</span><span class="tg">${r.tags.join(' ')}</span><span class="od">${G.odds[r.num - 1].toFixed(1)}倍</span></div>`;
   }).join('');
   let h = ''; G.pays = [];
   G.players.slice(0, G.n).forEach((p, pi) => {
@@ -1313,7 +1313,8 @@ function hud(dt) {
   const R = G.race, st = R.standings(), lead = Math.max(...R.runners.map(r => r.fallen ? 0 : r.pos)), rem = Math.max(0, R.dist - lead);
   if ((G.rankT -= dt) <= 0) {
     G.rankT = .15; $('#rem').innerHTML = `残り <b>${Math.ceil(rem / (rem > 200 ? 10 : 1)) * (rem > 200 ? 10 : 1)}</b>m<i>${timeText(R.t)}</i>`;
-    $('#rank').innerHTML = st.map((r, i) => { const k = clamp(r.energy / r.cap, 0, 1); return `<div class="${G.bought.has(r.num) ? 'mine' : ''}"><span class="n">${r.fallen ? '' : i + 1}</span>${capHtml(r.num)}<span class="t">${esc(r.name)}</span><span class="st">${r.fallen ? '中止' : r.finish !== null ? 'ゴール' : r.kakari > 0 ? '掛' : r.unmot ? '↓' : r.lv ? '逆' + r.lv : r.skillOn && !r.skillBad ? '技' : r.zone && r.spurting ? '爆' : ''}</span>${r.finish === null && !r.fallen ? `<span class="bar"><i style="width:${k * 100}%;background:${k > .3 ? '#86e35c' : '#ff5a44'}"></i></span>` : ''}</div>`; }).join('');
+    $('#rank').innerHTML = st.map((r, i) => { const k = clamp(r.energy / r.cap, 0, 1); return `<div data-h="${r.num}" class="${G.bought.has(r.num) ? 'mine' : ''}"><span class="n">${r.fallen ? '' : i + 1}</span>${capHtml(r.num)}<span class="t">${esc(r.name)}</span><span class="st">${r.fallen ? '中止' : r.finish !== null ? 'ゴール' : r.kakari > 0 ? '掛' : r.unmot ? '↓' : r.lv ? '逆' + r.lv : r.skillOn && !r.skillBad ? '技' : r.zone && r.spurting ? '爆' : ''}</span>${r.finish === null && !r.fallen ? `<span class="bar"><i style="width:${k * 100}%;background:${k > .3 ? '#86e35c' : '#ff5a44'}"></i></span>` : ''}</div>`; }).join('');
+    { const f = R.runners.find(x => x.num === G.follow), t = f ? f.num + ' ' + f.name : ''; if ($('#fol span').textContent !== t) $('#fol span').textContent = t; }
     const g = $('#map').getContext('2d'); g.clearRect(0, 0, 460, 224); g.save(); g.translate(230, 112); g.scale(.56, .56);
     const path = o => { g.beginPath(); for (let i = 0; i <= 120; i++) { trackAt(i * 15, o, Q); g.lineTo(Q.x, Q.z); } }; path(10); g.lineWidth = 30; g.strokeStyle = '#eceee8d0'; g.stroke(); path(10); g.lineWidth = 22; g.strokeStyle = '#3f7a3c'; g.stroke();
     trackAt(FIN, -6, Q); trackAt(FIN, 26, Q2); g.beginPath(); g.moveTo(Q.x, Q.z); g.lineTo(Q2.x, Q2.z); g.lineWidth = 6; g.strokeStyle = '#c5301f'; g.stroke();
@@ -1323,7 +1324,7 @@ function hud(dt) {
   const v = new V3(); $$('#labels div').forEach(el => {
     const r = R.runners.find(x => x.num === +el.dataset.l), big = el.classList.contains('buy'); v.set(r.x, G.cam === 3 ? 2 : 2.95, r.z); const d = v.distanceTo(cam.position); if (d < 25 && G.cam !== 3) v.y = 3.4; v.project(cam);
     const ok = (G.names || G.cam === 3) && v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05 && (G.cam === 3 || d < 420); el.style.display = ok ? '' : 'none';
-    if (ok) { el.style.transform = `translate(${(v.x * .5 + .5) * 1280}px,${(.5 - v.y * .5) * 720}px) translate(-50%,-100%)`; el.style.zIndex = big ? 999 : Math.round(500 - d); }
+    if (ok) { el.style.transform = `translate(${((v.x * .5 + .5) * V.cw - V.il) / V.s}px,${((.5 - v.y * .5) * V.ch - V.it) / V.s}px) translate(-50%,-100%)`; el.style.zIndex = big ? 999 : Math.round(500 - d); }
   });
 }
 // 声援の山場と、カメラに近い馬の蹄
@@ -1358,6 +1359,7 @@ function updateRace(dt) {
     while (G.acc >= .05) { G.acc -= .05; if (R.done) { R.t += .05; R.runners.forEach(r => { r.prev = r.pos; r.pl = r.lane; }); continue; } R.runners.forEach(r => { r.prev = r.pos; r.pl = r.lane; }); R.step(.05); }
     commentary();
     if (R.order.length && !G.flash) { G.flash = 1; W.board([`1着 ${[...R.order].sort((a, b) => a.finish - b.finish)[0].num}`, '', '']); }
+    if (V.m && G.phase === 'run' && R.order.length >= Math.min(3, R.runners.length)) { $('#skip').textContent = '結果へ'; show('#skip', 1); }
     if (R.done && G.phase !== 'after') { G.phase = 'after'; G.finT = 0; } if (G.phase === 'after' && (G.finT += dt) > 2.6) { placeHorses(dt, sdt); finishRace(); return; }
   }
   if (W.gateT >= 0) { W.gateT += dt; const a = smooth(W.gateT / .28) * 1.9; W.doors.forEach(([d, s]) => { d.rotation.y = (s ? 1 : -1) * a; }); if (lead > 90) W.gate.visible = false; }
@@ -1379,13 +1381,89 @@ function update(dt) {
   else if (G.state === 'race') updateRace(dt);
   else if (G.state === 'result') {
     const R = G.race, w = R.order[0]; placeHorses(dt, dt * .8); R.t += dt * .8;
-    if (w) { const b = FIN - R.dist + w.vis, o = lanePos(w.vl); camAt(b + 8 + Math.sin(G.time * .3), o + 5, 2.3, b, o, 1.6, 36); cam.lookAt(tgt); cam.setViewOffset(1280, 720, 300, 0, 1280, 720); W.shadowAt(w.x, w.z); }
+    if (w) { const b = FIN - R.dist + w.vis, o = lanePos(w.vl); camAt(b + 8 + Math.sin(G.time * .3), o + 5, 2.3, b, o, 1.6, 36); cam.lookAt(tgt); if (!V.p) cam.setViewOffset(V.cw, V.ch, V.cw * (V.m ? .28 : .234), 0, V.cw, V.ch); else cam.updateProjectionMatrix(); W.shadowAt(w.x, w.z); }
     W.cheer = lerp(W.cheer, .35, dt);
   }
   W.faceTrees(); W.updateWeather(G.time); W.updateDust(dt); if (cam.position.z > 0) W.updateCrowd(G.time); W.skyM.position.copy(cam.position).setY(-12);
 }
-function resize() { const s = Math.min(innerWidth / 1280, innerHeight / 720), w = Math.round(1280 * s), h = Math.round(720 * s); Object.assign($('#wrap').style, { left: (innerWidth - w) / 2 + 'px', top: (innerHeight - h) / 2 + 'px', width: w + 'px', height: h + 'px' }); renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); renderer.setSize(w, h); $('#ui').style.transform = `scale(${s})`; }
+// ---- 画面の大きさ。PC は 1280×720 を拡大縮小、スマホは短い辺 390 で縦横それぞれの並べ方(見た目は template.html の .m)
+// タッチ画面付きのPCも「指の機種」(pointer:coarse)と出るので、機種の名前で見分ける(iPad は Mac と名乗る)
+const HAND = /iPhone|iPod|iPad|Android|Mobile/.test(navigator.userAgent) || /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
+const V = { m: false, p: false, s: 1, w: 1280, h: 720, il: 0, it: 0, cw: 1280, ch: 720 }, REF = 16 / 9;
+const insets = () => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)'; document.body.append(d); const c = getComputedStyle(d), r = ['Top', 'Right', 'Bottom', 'Left'].map(k => parseFloat(c['padding' + k]) || 0); d.remove(); return r; };
+// 細い画面では、横に写る広さが PC と同じになるまで画角を広げる(馬群が切れないように)
+{ const up = cam.updateProjectionMatrix; cam.updateProjectionMatrix = function () { const f = this.fov, a = this.aspect, ref = G.state === 'title' ? 1.2 : REF; if (a < ref - .01) this.fov = 2 * Math.atan(Math.tan(f * Math.PI / 360) * ref / a) * 180 / Math.PI; up.call(this); this.fov = f; }; }
+function resize() {
+  const iw = innerWidth, ih = innerHeight; if (V.m && iw === V.iw && document.activeElement?.id === 'hn') return;   // 文字の入力中は、キーボードで縮んでも並べ替えない
+  V.iw = iw; V.m = HAND || Math.min(iw, ih) < 480; V.p = V.m && ih > iw; let [it, ir, ib, il] = [0, 0, 0, 0], w, h;
+  if (V.m) { [it, ir, ib, il] = insets(); w = iw; h = ih; V.s = Math.min(1.6, Math.min(w - il - ir, h - it - ib) / 390, V.p ? 9 : (w - il - ir) / 700); V.w = (w - il - ir) / V.s; V.h = (h - it - ib) / V.s; }
+  else { V.s = Math.min(iw / 1280, ih / 720); V.w = 1280; V.h = 720; w = Math.round(1280 * V.s); h = Math.round(720 * V.s); if (G.tab === 'set') { G.tab = 'card'; render(); } }
+  Object.assign(V, { it, il, pw: w, ph: h }); const c = document.documentElement.classList; c.toggle('m', V.m); c.toggle('p', V.p); c.toggle('l', V.m && !V.p);
+  Object.assign($('#wrap').style, { left: (iw - w) / 2 + 'px', top: (ih - h) / 2 + 'px', width: w + 'px', height: h + 'px' });
+  Object.assign($('#ui').style, { width: V.w + 'px', height: V.h + 'px', transform: `translate(${il}px,${it}px) scale(${V.s})` });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, V.m ? 1.75 : 1.5)); howText(); ctl(); $('#fs').classList.toggle('hide', isFull()); view();
+}
+// 縦持ちのレースと結果では、上のほうだけを映像にする
+function view() {
+  const k = V.p && G.state === 'race' ? Math.min(V.w * .74, V.h * .42) : V.p && G.state === 'result' ? Math.min(V.w * .5, V.h * .28) : 0, px = k ? Math.round(k * V.s + V.it) : V.ph;
+  V.cw = V.pw; V.ch = px; $('#ui').style.setProperty('--ch', (k || V.h) + 'px'); renderer.setSize(V.pw, px); cam.clearViewOffset(); cam.aspect = V.m ? V.pw / px : REF; cam.updateProjectionMatrix();
+}
+// ---- 全画面。iPhone はページのボタンから全画面にできない(2026-12 時点)ので、今のブラウザでの「ホーム画面に追加」を案内する
+const UA = navigator.userAgent, IPHONE = /iPhone|iPod/.test(UA), INAPP = /Line\/|Twitter|Instagram|FBAN|FBAV|TikTok|musical_ly|Discord/i.test(UA);
+const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement || navigator.standalone || ['fullscreen', 'standalone'].some(x => matchMedia(`(display-mode: ${x})`).matches));
+async function goFull() {
+  if (isFull()) return true; const d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen; if (!f) return false;
+  try { await f.call(d, { navigationUI: 'hide' }); } catch { return false; } if (!isFull()) await new Promise(r => setTimeout(r, 500)); return isFull();
+}
+function fsHelp() {
+  const where = /CriOS/.test(UA) ? 'アドレス欄の右にある共有ボタンを押す' : /EdgiOS/.test(UA) ? '画面の下のメニューから「共有」を押す' : /FxiOS/.test(UA) ? 'メニューから「共有」を押す' : '共有ボタン(四角から上向きの矢印)を押す';
+  openHow('全画面にする方法', INAPP ? `いまはアプリの中の画面で開いているので、全画面にできない\n\n1　画面の隅のメニューから「ブラウザで開く」を選ぶ\n2　開いたページの入口で、もう一度「全画面にする」を押す\n\nこのままでも、最後まで遊べる` :
+    IPHONE ? `iPhone では、ページのボタンだけでは全画面にならない\nいまのブラウザのまま、次の方法で全画面になる\n\n1　${where}\n2　「ホーム画面に追加」を選ぶ\n　　見当たらないときは、一覧を下まで送るか「その他」を押す\n3　ホーム画面にできた「夕焼け競馬」から開く\n\nこのままでも、最後まで遊べる` : 'このブラウザでは全画面にできなかった\n\nブラウザのメニューの「ホーム画面に追加」から開くと、全画面になることがある\n\nこのままでも、最後まで遊べる');
+}
+const HOW_PC = $('#how pre').textContent, HOW_M = `1　「設定」で頭数と距離を選び「出走表を作る」
+2　馬券の種類を選び、表の馬を順に押して、金額を足して「買う」　何点でも買える
+3　「発走」　馬券なしでもレースは見られる
+4　「持ち馬」で名前をつけると自分の馬が走る　同じ名前なら必ず同じ能力　1〜5着なら馬主の賞金
+
+スマホは縦でも横でも遊べる
+人数を増やすと、1台を交代で使って4人まで遊べる　色つきの名前を押して交代
+所持金が0円になると 10,000円 に戻る
+
+【レース中】
+「馬を追う」のときは ◀ ▶ で馬を替える　順位の馬を押しても、その馬を追う
+「結果へ」で残りを早送り　残り300mからは、×2 と ×4 で見ていても等速になる
+
+【出走表】
+◎○▲△は単勝の人気順　馬を押すと、性格と必殺技の説明が出る
+力=馬力 体=体力 加=加速 持=持続 速=最高速度
+集=集中力 信=信頼　　S が最高、G が最低
+脚質・調子の右の ◎○△ は、今日の馬場との相性
+ダートは馬力のある馬向き
+能力と性格は名前で決まる　ときどき必殺技持ちが生まれる　「技」の印がその馬
+
+【レースのこつ】
+逃げ馬が多いほど流れは速い　コーナーは内が得、前が詰まると追えない
+レースを重ねるほど内が荒れる　道悪は内がさらに荒れる
+複勝とワイドの3着以内は、複勝だけ7頭以下のとき2着以内になる
+接触・斜行・落馬などの事故は「設定」で増減　よれて邪魔をすると審議で降着も
+止まった馬も騎手も無事`;
+let howNow = '';
+function openHow(h, t) { const p = $('#how pre'); howNow = h; $('#howh').textContent = h; p.textContent = t; p.scrollTop = 0; const c = h === '使っているもの'; p.style.fontSize = c ? '12px' : ''; p.style.lineHeight = c ? '17px' : ''; $('#lic').textContent = c ? '遊び方' : '使っているもの'; show('#how', 1); }
+const howText = () => { if (howNow === '遊び方') $('#how pre').textContent = V.m ? HOW_M : HOW_PC; };
+function pauseRace(v = !G.pause) { G.pause = v; AU.setPause(v); ctl(); }
+function followBy(d) { const n = G.entries.length; G.follow = (G.follow - 1 + d + n) % n + 1; setCam(1); }
 addEventListener('resize', resize); resize();
+const refit = () => { resize(); for (const t of [150, 500]) setTimeout(resize, t); };   // 向きを変えた直後は、古い大きさが返る機種がある
+for (const n of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(n, refit); addEventListener('orientationchange', refit); document.addEventListener('focusout', e => { if (e.target.id === 'hn') refit(); });
+for (const n of ['gesturestart', 'gesturechange', 'dblclick']) document.addEventListener(n, e => { if (V.m) e.preventDefault(); }, { passive: false });
+document.addEventListener('touchmove', e => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { passive: false });
+// 続けて押したときの拡大を止める(touch-action が効かない機種のため)。止めると「押した」ことにもならないので、代わりに知らせる
+let lastTap = -999; document.addEventListener('touchend', e => {
+  const t = performance.now(), quick = t - lastTap < 400; lastTap = t; if (!quick || !e.cancelable || e.target.closest('select,input')) return; const c = e.changedTouches[0], at = document.elementFromPoint(c.clientX, c.clientY);
+  if (!at?.closest('button,tr.r')) return; e.preventDefault(); if (at === e.target) at.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: c.clientX, clientY: c.clientY }));
+}, { passive: false });
+$('#rank').addEventListener('click', e => { if (!V.m) return; const r = $('#rank').getBoundingClientRect(), k = [...$('#rank').children].find(x => { const b = x.getBoundingClientRect(); return e.clientY >= b.top && e.clientY < b.bottom; }); if (k) { G.follow = +k.dataset.h; setCam(1); } });
+document.addEventListener('visibilitychange', () => { if (AU.ctx && !G.pause) AU.setPause(document.hidden); });   // ほかのアプリに移ったら音を止める
 addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT') { if (e.key === 'Enter' && e.target.id === 'hn') register(); return; }
   if (e.target.tagName === 'SELECT') return;
@@ -1395,12 +1473,12 @@ addEventListener('keydown', e => {
   if (G.state === 'title' && k === 'enter' && document.activeElement === document.body) { setState('paper'); render(); if (!G.entries.length) makeCard(false); return; }
   if (G.state === 'result' && k === 'enter') { $('#r2').onclick(); e.preventDefault(); return; }
   if (G.state !== 'race') return;
-  if ('1234'.includes(k)) setCam(+k - 1); if (k === 'c') setCam((G.cam + 1) % 4); if (k === 'n') toggleNames(); if (k === 'p') { G.pause = !G.pause; AU.setPause(G.pause); } if (k === 'enter') { skip(); e.preventDefault(); }
+  if ('1234'.includes(k)) setCam(+k - 1); if (k === 'c') setCam((G.cam + 1) % 4); if (k === 'n') toggleNames(); if (k === 'p') pauseRace(); if (k === 'enter') { skip(); e.preventDefault(); }
   if (k === '+' || k === ';' || k === '=') setSpd(SPDS[Math.min(3, SPDS.indexOf(G.spd) + 1)]); if (k === '-') setSpd(SPDS[Math.max(0, SPDS.indexOf(G.spd) - 1)]);
-  if (k === 'arrowleft' || k === 'arrowright') { const n = G.entries.length; G.follow = (G.follow - 1 + (k === 'arrowright' ? 1 : n - 1)) % n + 1; setCam(1); }
+  if (k === 'arrowleft' || k === 'arrowright') followBy(k === 'arrowright' ? 1 : -1);
 });
 setState('title'); titleHorses(); render(); $('#load').remove();
 let last = performance.now();
-function frame(now) { const dt = Math.min(.1, (now - last) / 1000); last = now; if (!G.manual) { update(dt); renderer.render(W.scene, cam); } requestAnimationFrame(frame); }
+function frame(now) { const dt = Math.min(.1, (now - last) / 1000); last = now; if (!G.manual) { update(dt); if (!(V.m && G.state === 'paper')) renderer.render(W.scene, cam); } requestAnimationFrame(frame); }
 requestAnimationFrame(frame);
-window.__dev = { THREE, HM, G, W, cam, update, renderer, draw: () => renderer.render(W.scene, cam), startRace, makeCard, makeHorse, simOnce, computeWinProbs, OddsBook, betHit, payout, Race, skip, AU, SKILLS, paceForecast, Day, CALM, setState };
+window.__dev = { THREE, HM, G, W, cam, update, renderer, draw: () => renderer.render(W.scene, cam), startRace, makeCard, makeHorse, simOnce, computeWinProbs, OddsBook, betHit, payout, Race, skip, AU, SKILLS, paceForecast, Day, CALM, setState, V, fsHelp, resize };
