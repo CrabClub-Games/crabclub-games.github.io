@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>夕焼け競馬｜ブラウザで遊べる無料ゲーム - CrabClub</title><meta name="description" content="「夕焼け競馬」は、自分で名前をつけた馬を走らせ、ゲーム内のお金で馬券を買って、3Dのレースを中継で見る無料のブラウザゲームです。逃げや追込の駆け引き、天気や馬場、ときどき生まれる必殺技持ちも。PCでインストールなしで遊べます。"><link rel="canonical" href="https://crabclub-games.github.io/keiba/"><meta property="og:type" content="website"><meta property="og:site_name" content="CrabClub"><meta property="og:title" content="夕焼け競馬｜ブラウザで遊べる無料ゲーム - CrabClub"><meta property="og:description" content="「夕焼け競馬」は、自分で名前をつけた馬を走らせ、ゲーム内のお金で馬券を買って、3Dのレースを中継で見る無料のブラウザゲームです。逃げや追込の駆け引き、天気や馬場、ときどき生まれる必殺技持ちも。PCでインストールなしで遊べます。"><meta property="og:url" content="https://crabclub-games.github.io/keiba/"><meta property="og:image" content="https://crabclub-games.github.io/img/keiba_hero.jpg"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="../icon.svg">
+<style>
+@font-face{font-family:KANBAN;src:url(kanban.woff2?v=746a4af7) format("woff2")}
+@font-face{font-family:LED;src:url(led.woff2?v=41955171) format("woff2")}
+@font-face{font-family:KAKU;src:url(kaku.woff2?v=46ecf3de) format("woff2")}
+:root{--plate:url(plate.jpg)}
+:root{--blue:#0f4f9e;--white:#eceee8;--yel:#f6c915;--red:#c62f24;--blk:#14120f;--led:#ff9a2e;--grn:#86e35c;--rl:#ff5a44;--dim:#a8763c;--kan:KANBAN,"BIZ UDPGothic",sans-serif;--dot:LED,"MS Gothic",monospace;--fine:KAKU,"BIZ UDPGothic","Yu Gothic",sans-serif}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#0b0c0d;overflow:hidden;user-select:none}
+#wrap{position:fixed;overflow:hidden}#wrap canvas#gl{display:block}
+#ui{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;font:14px var(--fine);color:var(--blk);overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}button:disabled{cursor:default;opacity:.4}button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.hide{display:none!important}.nw{white-space:pre}
+/* ペンキを塗った鉄板と、電光掲示板 */
+.tin{background:linear-gradient(#eceee8ea,#e6e9e2ea),var(--plate) 0 0/700px;border:2px solid #84908d;box-shadow:0 0 0 1px #3b4442,3px 5px 12px #000a}
+.board{background:radial-gradient(circle,#2b231a 0 .8px,#0000 1.2px) 0 0/4px 4px,#0f0d0b;border:7px solid #6d7673;border-color:#89928f #59615f #4a5250 #7b8481;color:var(--led);box-shadow:0 0 0 1px #262b2a,0 8px 22px #000b}
+/* 題名。大きな看板は競馬場の中に立っている */
+#title .menu{position:absolute;right:74px;bottom:58px;display:flex;flex-direction:column;gap:14px;align-items:flex-end}
+#title .menu button{font:44px/74px var(--kan);height:80px;border:3px solid;text-align:left;position:relative;background-blend-mode:normal}
+#title .menu button:nth-child(1){width:430px;padding-left:30px;color:var(--blk);background:linear-gradient(#f6c915e8,#eebd08e8),var(--plate) 0 0/700px;border-color:#8a7320;clip-path:polygon(0 0,calc(100% - 44px) 0,100% 50%,calc(100% - 44px) 100%,0 100%)}
+#title .menu button:nth-child(2){width:250px;height:58px;font-size:30px;line-height:52px;padding-left:22px;color:var(--blue);background:linear-gradient(#eceee8ea,#e2e6deea),var(--plate) 0 0/500px;border-color:#84908d}
+#title .menu button:hover{filter:brightness(1.09);transform:translateX(5px)}
+/* 出走表 */
+#paper{position:absolute;inset:0;background:#20262bd9}
+#paper>.paper{position:absolute;inset:0}
+#mast{position:absolute;left:0;right:0;top:0;height:62px;padding:0 16px;display:flex;align-items:center;gap:12px;color:var(--white);background:linear-gradient(#0f4f9ee0,#0d458be0),var(--plate) 0 0/700px;border-bottom:5px solid var(--yel)}
+#mast .logo{font:32px/1 var(--kan)}
+#mast .race{flex:1;font:26px/1 var(--kan);white-space:pre;color:var(--yel);padding-left:14px}
+.tab{font:700 16px/34px var(--fine);padding:0 16px;border:2px solid var(--white)}.tab.on{background:var(--white);color:var(--blue)}.tab:hover:not(.on):not(:disabled){background:#ffffff2e}
+#setrow{position:absolute;left:16px;right:16px;top:67px;display:flex;gap:8px;align-items:center;height:42px;color:var(--white);font:14px var(--fine)}
+select,input{font:15px var(--fine);background:#f4f5f1;border:1px solid #39413f;color:var(--blk);height:29px;padding:0 5px;border-radius:2px}
+.ink{border:2px solid #39413f;background:#dfe3dd;color:var(--blk);padding:4px 12px;font:700 14px/20px var(--fine)}.ink:hover:not(:disabled){background:var(--yel)}
+#left{position:absolute;left:12px;top:111px;width:836px;height:601px;padding:4px 10px}
+#right{position:absolute;left:858px;top:111px;width:410px;height:601px;padding:10px 12px}
+table.card{border-collapse:collapse;width:100%;table-layout:fixed}table.card td,table.card th{border-bottom:1px solid #4a3519;white-space:nowrap;overflow:hidden;padding:0 4px;text-align:left}
+table.card th{font:12px var(--fine);color:#c9b493;height:20px}table.card td{height:32.5px;font:16px var(--dot)}table.card tr.r{cursor:pointer}table.card tr.r:hover td{background:#3a2810}table.card tr.sel td{background:#6a3c08;color:#ffd79c}
+.cap{display:inline-block;width:25px;height:22px;text-align:center;font:700 15px/22px var(--fine);border:1px solid #0006}
+.nm{font:20px var(--dot)}table.card td.nm{color:#ffc46b}table.card td.mk{font:22px/28px var(--fine);color:var(--rl)}table.card td.od{font:20px var(--dot);text-align:right;color:var(--grn)}.gr{font:16px var(--dot);color:var(--dim)}
+.g-S,.g-A{color:var(--rl)}.g-B{color:#ffc46b}.g-F,.g-G{color:#8f6a3e}
+#empty{font:32px/1.6 var(--dot);padding:150px 60px;white-space:pre}
+#foot{position:absolute;left:12px;right:12px;bottom:5px;display:flex;justify-content:space-between;gap:14px;font:15px/20px var(--dot);white-space:pre}#fc{min-width:0;overflow:hidden;text-overflow:ellipsis}#soil{flex:none;font:12px/20px var(--fine);color:#c9b493}
+#plr{display:flex;gap:5px;height:44px}#plr button{flex:1;border:2px solid;font:700 15px/18px var(--fine);white-space:pre;background:#f8f9f6}#plr button.on{color:#fff!important}
+#kinds{display:flex;margin-top:10px}#kinds button{flex:1;border:1px solid #39413f;margin-left:-1px;height:34px;font:700 14px var(--fine);background:#f8f9f6}#kinds button.on{background:var(--blue);color:var(--white)}
+#help{font:13px/26px var(--fine);color:#4c5553;height:24px}
+#slots{display:flex;gap:8px;height:52px;align-items:center}.slot{width:52px;height:46px;border:2px solid #39413f;font:30px/42px var(--dot);text-align:center;background:var(--blk);color:var(--led)}.slot.act{border-color:var(--yel);box-shadow:0 0 0 2px var(--yel)}.arrow{font:18px var(--fine)}
+#odds{margin-left:auto;font:30px var(--dot);color:#b3260f}
+#amts{display:flex;gap:5px;margin:8px 0;align-items:center}#amts button{border:1px solid #39413f;padding:6px 8px;font:13px var(--fine);background:#f8f9f6}#amts button:hover{background:var(--yel)}#amt{flex:1;text-align:right;font:26px var(--dot);white-space:pre}
+#buy{width:100%;height:44px;background:var(--blue);color:var(--white);font:25px var(--kan)}#buy:hover:not(:disabled){background:#1a65c0}
+#slip{margin-top:10px;height:154px;border-top:2px solid #39413f;overflow-y:auto}.sl{display:flex;height:25px;align-items:center;border-bottom:1px solid #b5bcb6;font:14px var(--fine);gap:8px;white-space:pre}.sl b{font:700 15px var(--fine);flex:1}.sl .x{color:var(--red);font-weight:700;padding:0 6px}
+#go{position:absolute;right:12px;bottom:12px;width:176px;height:74px;background:linear-gradient(#c62f24e6,#a92318e6),var(--plate) 0 0/400px;color:#fff;font:48px/68px var(--kan);border:3px solid #6f160d}#go:hover:not(:disabled){filter:brightness(1.15)}
+#msg{position:absolute;left:14px;bottom:12px;width:205px;height:74px;font:14px/20px var(--fine);color:#8c1f12;white-space:pre-wrap;display:flex;align-items:center}
+#regbox{color:#e9d3ae}#regbox .hr{display:flex;height:32px;align-items:center;border-bottom:1px solid #4a3519;gap:9px;white-space:pre}#regbox .nm{color:#ffc46b}
+/* レース */
+#hud .slipbox{position:absolute;background:radial-gradient(circle,#2b231a 0 .8px,#0000 1.2px) 0 0/4px 4px,#0f0d0bf0;border:4px solid #727b78;color:var(--led)}
+#rem,#rank{transform-origin:0 0;transform:scale(.7);opacity:.93}#rem{left:12px;top:12px;width:270px;padding:2px 12px 3px;font:16px var(--dot);white-space:pre}#rem b{font:48px/48px var(--dot);font-weight:400;color:#ffb04e}#rem i{font:20px var(--dot);font-style:normal;color:var(--grn);float:right;line-height:48px}
+#rank{left:12px;top:60px;width:270px;padding:3px 8px;font:13px var(--fine)}#rank div{display:flex;align-items:center;height:26px;gap:6px;white-space:pre}#rank .n{width:18px;font:16px var(--dot);text-align:right}#rank .t{flex:1;overflow:hidden;font:16px var(--dot)}#rank .bar{width:32px;height:6px;background:#3a2810}#rank .bar i{display:block;height:100%}#rank .st{font:700 11px var(--fine);color:var(--rl)}#rank .mine .t{color:var(--grn)}#rank .cap{width:21px;height:19px;font:700 13px/19px var(--fine)}
+#say{left:50%;bottom:16px;transform:translateX(-50%);padding:7px 24px;font:24px var(--dot);white-space:pre;text-align:center;transition:opacity .25s}
+#ctl{position:absolute;right:16px;top:14px;display:flex;flex-direction:column;gap:6px;align-items:flex-end}#ctl div{display:flex;gap:4px}#ctl button{background:#eceee8e0;border:1px solid #59615f;font:700 14px/20px var(--fine);padding:4px 10px}#ctl button.on{background:var(--blue);color:var(--white)}#ctl button:hover:not(.on){background:var(--yel)}
+#map{position:absolute;right:16px;bottom:74px;width:230px;height:112px}
+#labels{position:absolute;inset:0;z-index:0}#hud{position:absolute;inset:0;z-index:1}#title,#paper,#result,#how{z-index:2}#title{position:absolute;inset:0}#labels div{position:absolute;left:0;top:0;white-space:pre;font:700 14px var(--fine);padding:1px 6px;background:#f7f8f4;border-left:6px solid;pointer-events:none;will-change:transform}#labels .buy{box-shadow:0 0 0 2px var(--yel)}#labels .sm{padding:0 4px;font-size:13px;border:0}
+#skip{position:absolute;right:20px;bottom:196px;font:20px var(--kan);background:var(--yel);border:2px solid #8a7320;padding:6px 16px}
+/* 着順の掲示板 */
+#result>.paper{position:absolute;right:22px;top:12px;width:672px;height:696px;padding:10px 18px}
+#result .gogai{position:absolute;right:16px;top:14px;width:104px;height:50px;background:#a31409;color:#fff0e0;font:32px/48px var(--dot);text-align:center;box-shadow:0 0 22px #ff3a1e99}
+#result h1{margin:0;font:34px/42px var(--dot);font-weight:400;height:90px;white-space:pre;color:#ffc46b}#result .sub{font:13px/20px var(--fine);height:46px;color:#c9b493;white-space:pre}
+#result .res{height:328px;overflow-y:auto;border-top:2px solid #6b4a1f;border-bottom:2px solid #6b4a1f}#result .res div{display:flex;height:30px;align-items:center;gap:9px;border-bottom:1px solid #3d2b14;white-space:pre}#result .rk{width:42px;font:18px var(--dot)}#result .res .t{width:58px;font:16px var(--dot);color:var(--grn)}#result .res .mg{width:54px;color:#c9b493}#result .res .tg{flex:1;overflow:hidden;text-overflow:ellipsis;color:var(--rl);font-size:12px}#result .res .nm{width:172px;overflow:hidden}#result .res .ps{width:42px;font-size:13px;color:#c9b493}
+#pay{height:158px;overflow-y:auto;padding-top:6px;font:14px/21px var(--fine);color:#e9d3ae}#pay .hit{color:var(--grn);font-weight:700}
+#result .btns{display:flex;gap:10px;justify-content:flex-end;margin-top:6px}
+#how{position:absolute;inset:0;background:#0f1417b3}#how>.paper{position:absolute;left:150px;top:28px;width:980px;height:664px;padding:74px 40px 0}#how h2{position:absolute;left:0;right:0;top:0;margin:0;padding-left:40px;font:32px/52px var(--kan);font-weight:400;color:var(--white);background:var(--blue);border-bottom:5px solid var(--yel)}#how pre{font:15px/23px var(--fine);margin:0;white-space:pre}
+#load{position:absolute;inset:0;background:#0f0d0b;color:var(--led);font:32px/720px var(--dot);text-align:center;z-index:9}
+</style></head><body><div id="wrap"><canvas id="gl"></canvas><div id="ui">
+<div id="labels"></div>
+<div id="hud" class="hide"><div id="rem" class="slipbox"></div><div id="rank" class="slipbox"></div><div id="say" class="slipbox"></div>
+<div id="ctl"><div id="cams"></div><div id="spds"></div></div><canvas id="map" width="460" height="224"></canvas><button id="skip">発走へ</button></div>
+<div id="title"><div class="menu"><button data-a="paper">出走表を見る</button><button data-a="how">遊び方</button></div></div>
+<div id="paper" class="hide"><div class="paper"><div id="mast"><div class="logo">夕焼け競馬</div><div class="race" id="race"></div><button class="tab" data-tab="card">出走表</button><button class="tab" data-tab="reg">持ち馬</button><button class="tab" data-a="title">入口へ</button></div>
+<div id="setrow"><span>頭数</span><select id="field"></select><span>距離</span><select id="dist"></select><select id="surf"><option>芝</option><option>ダート</option></select><select id="wea"></select><select id="acc"><option value="0.35">事故 少なめ</option><option value="1" selected>事故 ふつう</option><option value="2.6">事故 多め</option></select><button class="ink" id="mk">出走表を作る</button><button class="ink" id="re">同じメンバーで再戦</button><span style="margin-left:auto">人数</span><select id="np"></select></div>
+<div id="left" class="board"><div id="cardbox"></div><div id="regbox" class="hide"></div><div id="foot"><span id="fc"></span><span id="soil"></span></div></div>
+<div id="right" class="tin"><div id="plr"></div><div id="kinds"></div><div id="help"></div><div id="slots"></div><div id="amts"><button data-d="100">+100</button><button data-d="500">+500</button><button data-d="1000">+1000</button><button data-d="all">全額</button><button data-d="0">消す</button><span id="amt"></span></div><button id="buy">買う</button><div id="slip"></div><div id="msg"></div><button id="go">発走</button></div></div></div>
+<div id="result" class="hide"><div class="paper board"><div class="gogai">確定</div><h1 id="rh"></h1><div class="sub" id="rs"></div><div class="res" id="rr"></div><div id="pay"></div><div class="btns"><button class="ink" id="r1">同じメンバーで再戦</button><button class="ink" id="r2">次のレースへ</button></div></div></div>
+<div id="how" class="hide"><div class="paper tin"><h2>遊び方</h2><pre>
+1　頭数と距離を選び「出走表を作る」
+2　馬券の種類を選び、表の馬を順に押して、金額を足して「買う」　何点でも買える
+3　「発走」　馬券なしでもレースは見られる
+4　持ち馬の欄で名前をつけると自分の馬が走る　同じ名前なら必ず同じ能力
+　　1〜5着に入ると馬主の賞金がもらえる
+　　人数を増やすと、1台を交代で使って4人まで遊べる　色つきの名前を押して交代
+　　所持金が0円になると 10,000円 に戻る
+
+レース中　　1 中継　2 馬を追う(←→で馬を替える)　3 観客席　4 真上　　C 次のカメラ
+　　　　　　 ＋ − 速さ　　N 名札　　M 音　　P 止める　　Enter 発走前と結果を早送り
+
+◎○▲△は単勝の人気順　　力=馬力 体=体力 加=加速 持=持続 速=最高速度 集=集中力 信=信頼
+能力は S が最高、G が最低　　性格の説明は、表の性格にマウスを乗せると出る
+複勝とワイドの3着以内は、複勝だけ7頭以下のとき2着以内になる
+逃げ馬が多いほど流れは速い　コーナーは内が得、前が詰まると追えない　道悪は内が荒れる
+馬場の ◎○△ は今日の馬場との相性　ダートは馬力のある馬向き　レースを重ねるほど内が荒れる
+接触・斜行・落馬・巻き込まれなどの事故は、画面の「事故」で増減　よれて邪魔をすると審議で降着も
+能力と性格は名前で決まる　ときどき必殺技持ちが生まれる　「技」の印がその馬(性格にマウスを乗せると説明)
+残り300mからは、×2 と ×4 で見ていても等速になる　　止まった馬も騎手も無事
+</pre><div style="position:absolute;right:40px;bottom:22px;display:flex;gap:10px"><button class="ink" data-a="lic">使っているもの</button><button class="ink" data-a="back">とじる</button></div></div></div>
+<div id="load">開門準備中</div></div></div>
+<script type="text/plain" id="licenses">The MIT License
+
+Copyright © 2010-2026 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+</script>
+<script type="importmap">{"imports": {"three": "./three.module.min.js", "gltf": "./GLTFLoader.js", "bgu": "./BufferGeometryUtils.js", "sku": "./SkeletonUtils.js"}}</script>
+<script type="module" src="game.js?v=002790a1"></script></body></html>
