@@ -865,9 +865,20 @@ function final() {
   if (G.rs.spoil) h += `<div class="abs" style="left:70px;top:528px;font-size:16px;color:#8a7a68">前の席の写真をぶらした数　${G.rs.spoil}枚${G.rs.outs ? `　　退場　${G.rs.outs}回` : ''}</div>`;
   $('fp').innerHTML = h; $('fp').className = 'pop'; go('final');
 }
+// ---- X で共有(投稿画面を開くだけ。送るのは本人)
+const postX = text => window.open(`https://x.com/intent/post?text=${encodeURIComponent(text + '\n#CrabClub #資料は配りません')}&url=${encodeURIComponent('https://crabclub-games.github.io/shiryou/')}`, '_blank', 'noopener');
+function shareText() {
+  const L = LEC[G.li], ng = G.grades.filter(x => x === '不可').length;
+  if (G.sc !== 'final') return `${L.day}曜の「${L.subject}」\n` + (G.resHow === 'out' ? 'スライドを撮ろうとして、退場になりました' : `試験は${G.resN}/5問正解で「${gradeOf(G.resN)}」` + (G.resN === 5 ? '\n資料がなくても、なんとかなりました' : gradeOf(G.resN) === '不可' ? '\n資料さえ、配ってくれれば' : ''));
+  // 結末ごとの文。写真0枚の結末は、条件も中身も明かさない(気づいた人だけの楽しみ)
+  const s = allZero() ? '五科目の授業が終わりました\n「聞いてくれて、ありがとう」と書いてありました' : allTop() ? '全科目満点、首席で進級しました\n先生方が祝ってくれました　資料はくれません'
+    : ng === 0 ? '五科目すべて合格、進級しました\n資料は、最後まで配られませんでした' : ng <= 2 ? `不可を${ng}つ抱えて、なんとか進級しました\n来年も、資料は配られません`
+    : ng < 5 ? `受かったのは${5 - ng}科目だけ、留年しました\n同じ授業を、来年もう一度` : '五科目すべて不可、留年しました\n資料さえ、配ってくれれば';
+  return `${s}\n${LEC.map((l, i) => `${l.day} ${G.grades[i]}`).join('　')}` + (G.rs.outs && !allZero() ? `\n前の席の学生は、${G.rs.outs}回退場しました` : '');
+}
 // ---- 入力
 const btn = (id, f) => { $(id).tabIndex = -1; $(id).onclick = () => { AU.init(); f(); }; };
-btn('helpBack', toTitle); btn('goLesson', beginLesson); btn('startEx', startExam); btn('nextQ', () => nextQ()); btn('submit', endExam); btn('nextDay', nextDay); btn('toTitle', toTitle);
+btn('helpBack', toTitle); btn('goLesson', beginLesson); btn('startEx', startExam); btn('nextQ', () => nextQ()); btn('submit', endExam); btn('nextDay', nextDay); btn('toTitle', toTitle); for (const id of ['shareDay', 'shareAll']) btn(id, () => postX(shareText()));
 const isOk = k => k === 'Enter' || k === 'NumpadEnter';
 function key(c) {
   const ok = isOk(c) || (c === 'Space' && G.sc !== 'lesson');
@@ -1009,4 +1020,4 @@ const fakeMouse = () => performance.now() - TOUCH.last < 900;
 
 setTouch(matchMedia('(pointer: coarse)').matches && !/Windows NT/.test(navigator.userAgent));   // 画面に触れる Windows は、指で触ったときに切り替わる
 Promise.all(['18px ZenKaku', 'bold 18px ZenKaku', '18px Kure'].map(f => document.fonts.load(f, 'あ資'))).then(() => { toTitle(); requestAnimationFrame(t => { last = t; loop(t); }); });
-window.__dev = { G, W, P, R, AU, Lesson, makeExam, update, render, go, startDay, beginLesson, beginExam, startExam, finish, final, toTitle, drawExam, key, pose, E_ZERO, E_TOP, startEnd, allZero, allTop, get END() { return END; } };
+window.__dev = { shareText, G, W, P, R, AU, Lesson, makeExam, update, render, go, startDay, beginLesson, beginExam, startExam, finish, final, toTitle, drawExam, key, pose, E_ZERO, E_TOP, startEnd, allZero, allTop, get END() { return END; } };
