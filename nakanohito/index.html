@@ -1,0 +1,80 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>全自動卓の中の人｜ブラウザで遊べる無料ゲーム - CrabClub</title><meta name="description" content="「全自動卓の中の人」は、全自動麻雀卓の中に入り、口で機械の音をまねながら、客にばれないように手で牌を積む無料のブラウザゲームです。麻雀を知らなくても、PCでインストールなしで遊べます。"><link rel="canonical" href="https://crabclub-games.github.io/nakanohito/"><meta property="og:type" content="website"><meta property="og:site_name" content="CrabClub"><meta property="og:title" content="全自動卓の中の人｜ブラウザで遊べる無料ゲーム - CrabClub"><meta property="og:description" content="「全自動卓の中の人」は、全自動麻雀卓の中に入り、口で機械の音をまねながら、客にばれないように手で牌を積む無料のブラウザゲームです。麻雀を知らなくても、PCでインストールなしで遊べます。"><meta property="og:url" content="https://crabclub-games.github.io/nakanohito/"><meta property="og:image" content="https://crabclub-games.github.io/img/nakanohito_hero.jpg"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="../icon.svg">
+<style>
+@font-face{font-family:Antique;src:url(ShipporiAntique-Regular.woff2?v=d0d460a3)}
+*{box-sizing:border-box;margin:0;touch-action:none;user-select:none;-webkit-user-select:none}html,body{height:100%;overflow:hidden;background:#0c1413}
+#wrap{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;overflow:hidden;font-family:Antique,serif;color:#33262a;background:#16201f}
+#wrap *{white-space:pre}#c{position:absolute;inset:0;width:1280px;height:720px}
+#ui>*,#hud>*,#title>*{position:absolute}#hud,#title{inset:0;pointer-events:none}
+.p{opacity:0;visibility:hidden;transition:opacity .18s,visibility .18s}.p.on{opacity:1;visibility:visible}.p:not(.on),.p:not(.on) *{pointer-events:none!important}
+#black{inset:0;background:#0a0f0f;pointer-events:none}#red{inset:0;pointer-events:none;box-shadow:inset 0 0 170px 50px #c9220c;opacity:0;transition:opacity .12s}
+.meter{left:22px;top:18px;width:196px;height:126px;background:#e9e2c9;border:7px solid #26343a;border-radius:10px;box-shadow:0 5px 0 #0c1413}.meter svg{width:100%;height:100%}
+.cig{right:26px;top:28px;width:270px;height:22px}.cig>*{position:absolute}.cig i{right:0;top:0;height:22px;width:74px;background:#d98b45;border-radius:0 5px 5px 0}.cig b{right:73px;top:0;height:22px;background:#f7f2e4}.cig u{top:-1px;height:24px;width:15px;background:#ff5a24;border-radius:6px 2px 2px 6px;box-shadow:0 0 16px 5px #ff7a3088}
+.cigt{right:28px;top:58px;font-size:19px;color:#f6dfb0;text-shadow:0 2px 0 #0c1413}.cigt.bad{color:#ff9a7a}
+#hum{left:24px;bottom:22px;width:238px;height:78px;background:#c9351f;border:5px solid #f5e7c6;border-radius:12px;color:#fff3d6;font-size:31px;line-height:44px;text-align:center;box-shadow:0 6px 0 #57150b;pointer-events:auto;cursor:pointer}
+#hum i{position:absolute;left:12px;right:12px;bottom:8px;height:13px;background:#6b1a0e;border-radius:4px}#hum i b{display:block;height:100%;background:#ffe08a;border-radius:4px}
+#hum.press{transform:translateY(5px);box-shadow:0 1px 0 #57150b}#hum.choke{background:#6f6a66;border-color:#c9c3b6;box-shadow:0 6px 0 #35302e}#hum.need{animation:need .4s infinite alternate}@keyframes need{to{background:#ff7a3a}}
+#voice{left:278px;bottom:30px;font-size:46px;color:#ffe9a8;-webkit-text-stroke:9px #7a2413;paint-order:stroke;transform:rotate(-5deg);transform-origin:0 100%}#voice.small{font-size:30px;color:#d8d3c6;-webkit-text-stroke-color:#35302e}
+#say{left:50%;top:54px;transform:translateX(-50%);background:#fffaf0;border:4px solid #33262a;border-radius:20px;padding:9px 20px;font-size:26px;line-height:1.4;pointer-events:none}
+#hint{left:50%;bottom:8px;margin-left:60px;transform:translateX(-50%);background:#1d2b2aee;color:#ffe9a8;border-radius:8px;padding:7px 20px;font-size:21px;pointer-events:none}
+#memo{right:30px;top:96px;pointer-events:none}#memoIn{position:relative;width:216px;background:#fff6d4;padding:13px 18px 15px;font-size:22px;line-height:1.45;transform:rotate(2.5deg);box-shadow:4px 6px 0 #0c141399}#memoIn b{color:#c9351f;font-weight:normal;font-size:31px}
+#bill{position:absolute;right:176px;top:142px;width:130px;height:60px;background:#b9c99c;border:3px solid #6f8a5c;color:#48633a;font-size:23px;text-align:center;line-height:53px;transform:rotate(-13deg);box-shadow:3px 5px 0 #0c141366}
+button{font:31px Antique,serif;background:#c9351f;color:#fff3d6;border:5px solid #f5e7c6;border-radius:12px;box-shadow:0 6px 0 #57150b;padding:9px 30px;cursor:pointer;pointer-events:auto}button:hover{filter:brightness(1.12)}button:active{transform:translateY(5px);box-shadow:0 1px 0 #57150b}button.s{background:#35504d;box-shadow:0 6px 0 #14211f;font-size:25px;padding:8px 24px}
+#score{left:24px;top:160px;font-size:25px;color:#ffe9b0;text-shadow:0 2px 0 #0c1413}#mult{left:24px;top:192px;font-size:34px;color:#c9c3b6;text-shadow:0 3px 0 #0c1413}#mult.up{color:#ffce4a}#mult.bad{color:#ff8a6a}
+#pop{left:50%;top:236px;margin-left:-110px;width:220px;text-align:center;font-size:30px;color:#ffe08a;-webkit-text-stroke:8px #7a2413;paint-order:stroke;pointer-events:none}
+#pay{left:430px;top:252px;width:420px;background:#f7f0da;padding:16px 26px;font-size:22px;box-shadow:6px 8px 0 #0c1413aa;pointer-events:none}#pay p{display:flex;justify-content:space-between;line-height:1.6}#pay b{font-weight:normal}#pay .gift{color:#c9351f}#pay .sum{border-top:4px double #33262a;margin-top:6px;padding-top:4px;font-size:27px}#pay em{display:block;font-style:normal;font-size:18px;color:#7a6650;margin-top:4px}
+#ask{left:310px;top:236px;width:660px;background:#f7f0da;padding:24px 34px 30px;font-size:23px;line-height:1.7;box-shadow:6px 8px 0 #0c1413aa}#ask h1{font-size:33px;font-weight:normal;color:#c9351f}#ask button{margin:18px 18px 0 0;font-size:27px}
+#slip{right:54px;bottom:34px;width:500px;background:#f7f0da;padding:18px 26px 24px;font-size:22px;transform:rotate(-2deg);box-shadow:6px 8px 0 #0c1413aa}#slip h1{font-size:36px;font-weight:normal;color:#c9351f;border-bottom:4px double #c9351f;margin-bottom:8px}#slip p{display:flex;line-height:1.75}#slip span{width:130px}#slip b{font-weight:normal}#slip button{margin:16px 12px 0 0;font-size:23px;padding:7px 17px}#share{background:#26343a!important;box-shadow:0 6px 0 #0c1413!important}
+#guide{inset:0;background:#0a1110cc}#guide>div{position:absolute;left:165px;top:40px;width:950px;background:#f1e3bd;padding:24px 44px 28px;box-shadow:8px 10px 0 #0c1413;font-size:21px;line-height:1.55}#guide h1{font-size:34px;font-weight:normal;color:#c23b28;margin-bottom:8px}#guide dl{display:grid;grid-template-columns:150px 1fr;row-gap:7px}#guide dt{color:#c23b28}#guide dd{margin:0}#guide button{position:absolute;right:40px;top:22px;font-size:23px;padding:6px 22px}#guide small{display:block;margin-top:12px;font-size:14px;color:#7a6650}
+#pause{inset:0;background:#0a1110bb}#pause button{position:absolute;left:500px;width:280px}#resume{top:270px}#quit{top:370px}
+</style></head><body><div id="wrap"><canvas id="c"></canvas><div id="ui">
+<div id="red"></div>
+<div id="hud" class="p">
+<div class="meter"><svg viewBox="0 0 182 112"><path d="M21 88A70 70 0 0 1 126 27.4" fill="none" stroke="#4f7d63" stroke-width="13"/><path d="M126 27.4A70 70 0 0 1 161 88" fill="none" stroke="#c9351f" stroke-width="13"/><line id="needle" x1="91" y1="88" x2="29" y2="88" stroke="#26343a" stroke-width="5"/><circle cx="91" cy="88" r="8" fill="#26343a"/><text x="91" y="109" font-size="17" text-anchor="middle" fill="#26343a">怪しまれ度</text></svg></div>
+<div class="cig"><i></i><b id="cigB"></b><u id="cigU"></u></div><div class="cigt" id="cigT">客の我慢</div>
+<div id="score"></div><div id="mult"></div><div id="voice"></div><div id="hum">うなる<i><b id="breath"></b></i></div></div>
+<div id="memo" class="p"><div id="bill"></div><div id="memoIn"></div></div>
+<div id="pop" class="p"></div><div id="pay" class="p"></div><div id="ask" class="p"><h1>もう一局、付き合うか</h1><div id="askIn"></div><button id="leave">給料をもらって帰る</button><button id="more" class="s">延長する</button></div>
+<div id="say" class="p"></div><div id="hint" class="p"></div>
+<div id="title" class="p"><button id="go" style="left:772px;top:600px">中に入る</button><button id="how" class="s" style="left:994px;top:607px">点検の手引き</button><button id="snd" class="s" style="right:24px;top:20px;font-size:19px;padding:5px 16px">音あり</button><div id="best" style="left:776px;top:556px;font-size:22px;color:#ffe9b0;text-shadow:0 2px 0 #3a120a"></div></div>
+<div id="slip" class="p"><div id="slipIn"></div><button id="again">もう一度</button><button id="share">Xで共有</button><button id="home" class="s">卓から出る</button></div>
+<div id="guide" class="p"><div><h1>点検の手引き</h1><button id="guideOk">閉じる</button><dl>
+<dt>仕事</dt><dd>落ちてきた牌を裏向きで二段に積み、赤いレバーで上へ出す
+五回で帰れる　延長すると稼げるが、見つかると給料は半分</dd>
+<dt>集める</dt><dd>押したまま牌の上をなぞる　裏向きは手に入り、表向きは裏返る
+手に持てるのは六枚まで　押したまま運び、奥の台の上で離すと積める</dd>
+<dt>つまむ</dt><dd>長押しすると、その一枚だけを運べる　積んだ牌も取り出せる</dd>
+<dt>うなる</dt><dd>スペースを押している間、口で機械の音をまねる
+五秒黙ると怪しまれる　息が切れる前に、こまめに息継ぎを</dd>
+<dt>のぞかれたら</dt><dd>「ギイ」ときしんだら、手も口も止める　その間は客も待ってくれる</dd>
+<dt>混ざり物</dt><dd>点棒と吸い殻は左の青い箱へ　山に積むと、すぐ怪しまれる</dd>
+<dt>常連の頼み</dt><dd>金の印の三つの列に、頼まれた牌を一枚ずつ　上の段でも下の段でもよい</dd>
+<dt>給料</dt><dd>早く積むほど高い　同じ牌を横に三つ並べると千五百円、四つで六千円
+一度も怪しまれなければ倍率が上がる　客の和了しだいでご祝儀も出る</dd></dl>
+<small>牌の絵 FluffyStuff（CC0）　牌の音 Kenney（CC0）　書体 Shippori Antique（OFL）　three.js（MIT）</small></div></div>
+<div id="pause" class="p"><button id="resume">続ける</button><button id="quit" class="s">やめる</button></div>
+<div id="black"></div></div></div>
+<script type="text/plain">The MIT License
+
+Copyright © 2010-2026 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+</script>
+<script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
+<script type="module" src="game.js?v=d0d460a3"></script>
+</body></html>
