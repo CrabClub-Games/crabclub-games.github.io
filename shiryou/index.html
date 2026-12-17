@@ -80,7 +80,8 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highli
 #turn i{display:block;width:150px;height:84px;border:8px solid #faf6e2;background:linear-gradient(90deg,#54808a,#e89c68)}
 #fs,#fsHelp{display:none}
 .touch:not(.full) #stage[data-sc=title]~#fs{display:block}
-#fs{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:12px;padding:0 18px;height:46px;font:20px/42px Kure,sans-serif;color:#36303c;background:#fcf6e6;border:2px solid #36303c}
+#fs{position:fixed;left:calc(max(12px,env(safe-area-inset-left)) + 172px);bottom:12px;padding:0 18px;height:46px;font:20px/42px Kure,sans-serif;color:#36303c;background:#fcf6e6;border:2px solid #36303c}
+#site{display:none;position:fixed;z-index:9;left:max(12px,env(safe-area-inset-left));bottom:12px;padding:0 18px;height:46px;font:20px/42px Kure,sans-serif;color:#36303c;background:#fcf6e6;border:2px solid #36303c}#site:hover{background:#ffe88c}#stage[data-sc=title]~#site{display:block}
 #fsHelp{position:fixed;inset:0;z-index:10;background:#2f5c4a;color:#faf6e2;flex-direction:column;align-items:center;justify-content:center;gap:18px;font:min(21px,5.2vh)/1.5 Kure,sans-serif}#fsHelp.on{display:flex}
 #fsText{white-space:pre;text-align:center}#fsHelp u{text-underline-offset:5px}
 </style></head>
@@ -106,7 +107,7 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highli
 <div id="pads"><div id="padL"><div id="pCover">塞ぐ</div><div id="pHold">構える</div></div><div id="padQ">やめる</div><div id="padR">撮る</div></div>
 <div id="fs">全画面で遊ぶ</div><div id="fsHelp"><div id="fsText"></div><u>とじる</u></div>
 <div id="turn"><i></i>スマホを横にすると、
-授業が始まります</div></div>
+授業が始まります</div><button id="site" tabindex="-1" onclick="location.href='../'">サイトに戻る</button></div>
 <script type="text/plain" id="licenses">The MIT License
 
 Copyright © 2010-2026 three.js authors
